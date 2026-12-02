@@ -11,7 +11,7 @@
 
         <!-- Background: full-bleed image when heroBg is set, else cream -->
         <div v-if="product.heroBg" class="absolute inset-0">
-          <img :src="product.heroBg" :alt="product.name + ' hero'" class="w-full h-full object-cover object-center" />
+          <img :src="product.heroBg" :alt="product.name + ' hero'" class="w-full h-full object-cover object-center" loading="eager" fetchpriority="high" />
           <!-- Gradient: strong dark on left for legibility, fades to transparent right -->
           <div class="absolute inset-0 bg-gradient-to-r from-[rgba(15,9,3,0.88)] via-[rgba(15,9,3,0.62)] to-transparent"></div>
         </div>
@@ -75,7 +75,7 @@
                 <p v-for="t in product.aboutText" :key="t" class="font-body text-[11px] sm:text-xs md:text-xs text-gray-700 leading-relaxed mb-1.5 md:mb-2">{{ t }}</p>
               </div>
               <!-- Botanical image -->
-              <img :src="product.aboutImage" :alt="product.name" class="w-20 sm:w-24 md:w-28 lg:w-[130px] h-auto object-contain shrink-0" />
+              <img :src="product.aboutImage" :alt="product.name" class="w-20 sm:w-24 md:w-28 lg:w-[130px] h-auto object-contain shrink-0" loading="lazy" />
             </div>
           </div>
 
@@ -113,7 +113,7 @@
           <div class="relative rounded-lg sm:rounded-xl overflow-hidden shadow-lg h-40 sm:h-48 md:h-56 lg:h-[280px]">
             <!-- Background image -->
             <img src="https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto/Screenshot_2026-07-04_at_12.52.53_d1p96c"
-              class="absolute inset-0 w-full h-full object-cover object-center lg:object-bottom" />
+              class="absolute inset-0 w-full h-full object-cover object-center lg:object-bottom" loading="lazy" />
             <!-- Light overlay — lighter so bg is visible -->
             <div class="absolute inset-0 bg-gradient-to-br from-[rgba(250,244,230,0.82)] via-[rgba(245,236,215,0.65)] to-[rgba(200,180,140,0.20)]"></div>
             <!-- Two-column: text left only -->
@@ -230,7 +230,7 @@
         <div class="max-w-7xl mx-auto px-3 sm:px-4 md:px-8 lg:px-12 py-5 sm:py-6 md:py-7 lg:py-9 flex flex-col md:flex-row items-center gap-3 sm:gap-4 md:gap-6 lg:gap-8">
           <!-- Decorative spice image (hidden on mobile) -->
           <div class="hidden md:block w-14 h-14 sm:w-16 sm:h-16 lg:w-[90px] lg:h-[90px] rounded-full overflow-hidden border-[3px] border-[rgba(200,169,110,0.3)] shrink-0">
-            <img src="https://images.pexels.com/photos/1340116/pexels-photo-1340116.jpeg?auto=compress&cs=tinysrgb&w=200" alt="spices" class="w-full h-full object-cover" />
+            <img src="https://images.pexels.com/photos/1340116/pexels-photo-1340116.jpeg?auto=compress&cs=tinysrgb&w=200" alt="spices" class="w-full h-full object-cover" loading="lazy" />
           </div>
           <!-- Text -->
           <div class="flex-1 text-center md:text-left">
@@ -251,6 +251,20 @@
 
     </div>
 
+    <section v-else-if="catalogProduct" class="max-w-7xl mx-auto px-5 md:px-8 py-12 md:py-20 grid md:grid-cols-2 gap-8 md:gap-16 items-center">
+      <div class="bg-white rounded-2xl border border-[rgba(181,138,58,0.18)] p-8 flex justify-center">
+        <img :src="catalogProduct.image" :alt="catalogProduct.name" class="max-h-96 max-w-full object-contain" />
+      </div>
+      <div>
+        <p class="font-body text-xs font-bold tracking-widest uppercase text-[var(--clr-gold)] mb-3">{{ catalogProduct.category }}</p>
+        <h1 class="font-display text-4xl md:text-5xl font-semibold text-[var(--clr-dark)] mb-2">{{ catalogProduct.name }}</h1>
+        <p class="font-body text-sm text-[var(--clr-muted)] mb-4">{{ catalogProduct.hindi }}</p>
+        <p class="font-body text-sm text-[var(--clr-muted)] mb-6">{{ catalogProduct.tag }}</p>
+        <NuxtLink to="/contact-us" class="inline-flex items-center gap-2 bg-[#1c2b1a] text-white font-body text-xs font-bold tracking-widest uppercase px-6 py-3 rounded-md no-underline">Contact Sales</NuxtLink>
+        <NuxtLink to="/our-products" class="inline-block ml-4 font-body text-sm text-[var(--clr-dark)]">All products</NuxtLink>
+      </div>
+    </section>
+
     <!-- 404 fallback -->
     <div v-else class="min-h-[60vh] flex flex-col items-center justify-center gap-4">
       <p class="font-display text-2xl lg:text-3xl text-[var(--clr-dark)]">Product not found</p>
@@ -262,36 +276,43 @@
 </template>
 
 <script setup lang="ts">
+import { NEW_CATALOG_PRODUCTS } from '~/composables/useProducts'
+
+definePageMeta({ middleware: 'product-pages' })
+
 const route = useRoute()
 const { $mixpanel } = useNuxtApp()
 const { getProduct, getRelated } = useProducts()
 
 const product = computed(() => getProduct(route.params.slug as string))
+const catalogProduct = computed(() => NEW_CATALOG_PRODUCTS.find(item => item.slug === route.params.slug))
+const displayedProduct = computed(() => product.value ?? catalogProduct.value)
 const related = computed(() => product.value ? getRelated(product.value.relatedSlugs) : [])
 
 const openFaq = ref(-1)
 
-watch(product, (p) => {
-  if (p) {
+onMounted(() => {
+  const p = displayedProduct.value
+  if (p && $mixpanel) {
     $mixpanel.track('Product Viewed', {
       product_name: p.name,
       product_slug: p.slug,
       category: p.category,
     })
   }
-}, { immediate: true })
+})
 
 useHead(() => ({
-  title: product.value ? `${product.value.name} — DrKitchen` : 'Product — DrKitchen',
-  link: product.value ? [
-    { rel: 'canonical', href: `https://www.drkitchen.com/products/${product.value.slug}` }
+  title: displayedProduct.value ? `${displayedProduct.value.name} — DrKitchen` : 'Product — DrKitchen',
+  link: displayedProduct.value ? [
+    { rel: 'canonical', href: `https://www.drkitchen.com/products/${displayedProduct.value.slug}` }
   ] : [],
   meta: [
-    { name: 'description', content: product.value?.tagline?.replace(/\n/g, ' ') ?? '' },
-    { property: 'og:title', content: product.value ? `${product.value.name} | DrKitchen` : 'DrKitchen' },
-    { property: 'og:description', content: product.value?.tagline?.replace(/\n/g, ' ') ?? '' },
-    { property: 'og:image', content: product.value?.image ?? 'https://www.drkitchen.com/og-image.jpg' },
-    { property: 'og:url', content: product.value ? `https://www.drkitchen.com/products/${product.value.slug}` : 'https://www.drkitchen.com' },
+    { name: 'description', content: product.value?.tagline?.replace(/\n/g, ' ') ?? catalogProduct.value?.tag ?? '' },
+    { property: 'og:title', content: displayedProduct.value ? `${displayedProduct.value.name} | DrKitchen` : 'DrKitchen' },
+    { property: 'og:description', content: product.value?.tagline?.replace(/\n/g, ' ') ?? catalogProduct.value?.tag ?? '' },
+    { property: 'og:image', content: displayedProduct.value?.image ?? 'https://www.drkitchen.com/og-image.jpg' },
+    { property: 'og:url', content: displayedProduct.value ? `https://www.drkitchen.com/products/${displayedProduct.value.slug}` : 'https://www.drkitchen.com' },
   ],
   script: product.value ? [
     {

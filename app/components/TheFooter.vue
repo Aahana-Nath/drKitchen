@@ -10,7 +10,7 @@
           <!-- Logo -->
           <div class="mb-3 sm:mb-4">
             <img
-              src="https://plain-apac-prod-public.komododecks.com/202606/20/PoBvjgAoMQHRPAglTlSz/image.png"
+              src="/images/logo.webp"
               alt="DrKitchen"
               class="h-16 sm:h-20 md:h-22 lg:h-24 w-auto object-contain"
             />

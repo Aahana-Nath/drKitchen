@@ -571,8 +571,19 @@ export interface SearchProduct {
   category: string
 }
 
+export const NEW_CATALOG_PRODUCTS: SearchProduct[] = [
+  { slug: 'black-pepper-powder', name: 'Black Pepper Powder', hindi: 'काली मिर्च पाउडर', tag: 'Bold | Aromatic', category: 'Spice Powders', image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_600/v1795695875/21_vjaqg7.png' },
+  { slug: 'sabji-masala', name: 'Sabji Masala', hindi: 'सब्जी मसाला', tag: 'Aromatic | Savoury', category: 'Masala Blends', image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_600/v1795695874/17_eizbsg.png' },
+  { slug: 'black-sesame-seeds', name: 'Black Sesame Seeds', hindi: 'काला तिल', tag: 'Nutty | Earthy', category: 'Seeds', image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_600/v1795695874/19_e3e21x.png' },
+  { slug: 'kalonji', name: 'Kalonji', hindi: 'कलौंजी', tag: 'Aromatic | Earthy', category: 'Seeds', image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_600/v1795695873/15_nx0gwk.png' },
+  { slug: 'kutti-lal-mirch', name: 'Kutti Lal Mirch', hindi: 'कुट्टी लाल मिर्च', tag: 'Bold | Spicy', category: 'Spice Powders', image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_600/v1795695873/13_zrnksy.png' },
+  { slug: 'meat-masala', name: 'Meat Masala', hindi: 'मीट मसाला', tag: 'Rich | Aromatic', category: 'Masala Blends', image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_600/v1795695874/16_cnmyri.png' },
+  { slug: 'saunf', name: 'Saunf (Fennel Seeds)', hindi: 'सौंफ', tag: 'Sweet | Aromatic', category: 'Seeds', image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_600/v1795696009/18_lywm5m.png' },
+  { slug: 'kashmiri-lal-mirch', name: 'Kashmiri Lal Mirch', hindi: 'कश्मीरी लाल मिर्च', tag: 'Vibrant | Aromatic', category: 'Spice Powders', image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_600/v1795696008/14_kwlfhn.png' },
+]
+
 // Full catalogue for search — includes all products from the shop page
-export const ALL_SEARCH_PRODUCTS: SearchProduct[] = [
+const SEARCH_PRODUCTS_SOURCE: SearchProduct[] = [
   { slug: 'turmeric-powder',  name: 'Turmeric Powder',    hindi: 'हल्दी पाउडर',         tag: '100% Natural | Rich in Curcumin',      category: 'Spice Powders',  image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/46b4bcb9-0f6b-48fe-8ded-91aed109a631_removalai_preview-removebg-preview_z2ylnf' },
   { slug: 'red-chilli-powder', name: 'Red Chilli Powder',  hindi: 'लाल मिर्च पाउडर',     tag: 'Vibrant Colour | Bold Flavour',         category: 'Spice Powders',  image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/e2ba5fd7-0f54-4e4b-adf1-fa9b6682f740_removalai_preview_wfqaat' },
   { slug: 'coriander-powder',  name: 'Coriander Powder',   hindi: 'धनिया पाउडर',         tag: 'Aromatic | Freshly Ground',             category: 'Spice Powders',  image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/ad60a436-6d22-4b90-b9bf-dd17213aaeeb_removalai_preview_zol6tk' },
@@ -590,7 +601,14 @@ export const ALL_SEARCH_PRODUCTS: SearchProduct[] = [
   { slug: 'kitchen-king',      name: 'Chicken Masala',     hindi: 'चिकन मसाला',          tag: 'Bold | Smoky | Restaurant Style',      category: 'Masala Blends',  image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto/chicken_masala_lotwaz' },
   { slug: 'yellow-mustard',    name: 'Yellow Mustard',     hindi: 'पीली सरसों',           tag: 'Mild | Tangy | Pure',                  category: 'Seeds',          image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/yellow_mustard_-removebg-preview_yyuyyz' },
   { slug: 'dry-red-chili',     name: 'Dry Red Chili',      hindi: 'सूखी लाल मिर्च',      tag: 'Fiery | Whole | Natural',              category: 'Whole Spices',   image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/slazzer-preview-y03vb_zq7utp' },
+  ...NEW_CATALOG_PRODUCTS,
 ]
+
+// Search results and quiz matches only show small thumbnails, so cap the Cloudinary width
+export const ALL_SEARCH_PRODUCTS: SearchProduct[] = SEARCH_PRODUCTS_SOURCE.map(product => ({
+  ...product,
+  image: product.image.replace('/f_auto,q_auto/', '/f_auto,q_auto,w_300/'),
+}))
 
 export const useProducts = () => {
   const getProduct = (slug: string): ProductDetail | undefined =>

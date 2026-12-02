@@ -9,7 +9,7 @@
 
       <!-- Full-bleed background image -->
       <img
-        src="https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto/e1d6b9df-b1ee-4c36-ac53-91ba3acedb7f_shwprl"
+        src="https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_1600/e1d6b9df-b1ee-4c36-ac53-91ba3acedb7f_shwprl"
         alt="DrKitchen Spices"
         class="absolute inset-0 w-full h-full object-cover object-center"
       />
@@ -51,6 +51,7 @@
             v-for="cat in categories"
             :key="cat.label"
             @click="activeCategory = cat.label"
+            :aria-pressed="activeCategory === cat.label"
             class="flex items-center gap-1.5 px-4 py-2 rounded-full font-body text-xs md:text-[13px] font-semibold whitespace-nowrap transition-all shrink-0"
             :class="activeCategory === cat.label ? 'bg-[var(--clr-dark)] text-white border-transparent' : 'border border-[rgba(181,138,58,0.22)] text-[var(--clr-dark)]'"
           >
@@ -70,29 +71,31 @@
       <!-- Count + Sort + Filter bar -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 mb-5 sm:mb-6 lg:mb-7">
         <p class="font-body text-xs sm:text-sm text-[var(--clr-muted)] m-0">
-          Showing <strong class="text-[var(--clr-dark)]">1–{{ filteredProducts.length }}</strong> of <strong class="text-[var(--clr-dark)]">{{ allProducts.length }}</strong> products
+          Showing <strong class="text-[var(--clr-dark)]">{{ filteredProducts.length ? `1–${filteredProducts.length}` : '0' }}</strong> of <strong class="text-[var(--clr-dark)]">{{ allProducts.length }}</strong> products
+          <span v-if="searchTerm"> for “{{ searchTerm }}”</span>
         </p>
         <div class="flex items-center gap-2">
-          <div class="hidden md:flex items-center gap-2 border border-[rgba(181,138,58,0.22)] rounded-lg px-2.5 sm:px-3 py-1 md:py-1.5 cursor-pointer bg-white">
-            <span class="font-body text-xs text-[var(--clr-muted)]">Sort by:</span>
-            <span class="font-body text-xs font-semibold text-[var(--clr-dark)]">Popular</span>
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="#5E564C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </div>
-          <div class="hidden md:flex items-center gap-1.5 border border-[rgba(181,138,58,0.22)] rounded-lg px-2.5 sm:px-3 py-1 md:py-1.5 cursor-pointer bg-white">
-            <svg width="14" height="12" viewBox="0 0 14 12" fill="none"><path d="M1 1H13M3 6H11M5 11H9" stroke="#1F1B16" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <span class="font-body text-xs font-semibold text-[var(--clr-dark)]">Filter</span>
-            <span class="w-3.5 h-3.5 rounded-full border border-[rgba(181,138,58,0.3)] flex items-center justify-center text-[9px] font-bold text-[var(--clr-gold)]">0</span>
-          </div>
+          <label class="flex items-center gap-2 border border-[rgba(181,138,58,0.22)] rounded-lg px-3 py-1.5 bg-white font-body text-xs">
+            <span class="text-[var(--clr-muted)]">Sort by:</span>
+            <select v-model="sortOrder" class="font-semibold text-[var(--clr-dark)] bg-transparent">
+              <option value="popular">Popular</option>
+              <option value="name-asc">Name A–Z</option>
+              <option value="name-desc">Name Z–A</option>
+            </select>
+          </label>
         </div>
       </div>
 
       <!-- Product grid -->
+      <p v-if="!filteredProducts.length" class="font-body text-sm text-[var(--clr-muted)] mb-5">No products match your search and category.</p>
       <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-3 md:gap-4 lg:gap-5">
-        <NuxtLink
+        <component
+          :is="PRODUCT_PAGES_ENABLED ? NuxtLinkComponent : 'div'"
           v-for="product in filteredProducts"
           :key="product.name"
-          :to="'/products/' + product.slug"
-          class="product-card bg-white rounded-lg sm:rounded-2xl border border-[rgba(181,138,58,0.18)] shadow-[0_4px_18px_rgba(90,60,20,0.08)] overflow-hidden relative block no-underline transition-all hover:scale-105 md:hover:scale-[1.03] hover:shadow-[0_20px_56px_rgba(90,60,20,0.18)] hover:border-[rgba(181,138,58,0.45)]"
+          v-bind="PRODUCT_PAGES_ENABLED ? { to: '/products/' + product.slug } : {}"
+          :class="PRODUCT_PAGES_ENABLED ? 'transition-all hover:scale-105 md:hover:scale-[1.03] hover:shadow-[0_20px_56px_rgba(90,60,20,0.18)] hover:border-[rgba(181,138,58,0.45)]' : 'cursor-default'"
+          class="product-card bg-white rounded-lg sm:rounded-2xl border border-[rgba(181,138,58,0.18)] shadow-[0_4px_18px_rgba(90,60,20,0.08)] overflow-hidden relative block no-underline"
         >
           <!-- Wishlist heart -->
           <button
@@ -128,7 +131,7 @@
             <p class="font-body text-[8px] sm:text-[10px] text-gray-400 m-0 leading-snug">{{ product.tag }}</p>
           </div>
 
-        </NuxtLink>
+        </component>
       </div>
 
     </section>
@@ -138,6 +141,11 @@
 </template>
 
 <script setup lang="ts">
+import { NEW_CATALOG_PRODUCTS } from '~/composables/useProducts'
+import { PRODUCT_PAGES_ENABLED } from '~/utils/featureFlags'
+
+const NuxtLinkComponent = resolveComponent('NuxtLink')
+
 useHead({
   title: "Premium Indian Spices | DrKitchen",
   link: [{ rel: 'canonical', href: 'https://www.drkitchen.com/our-products' }],
@@ -151,12 +159,15 @@ useHead({
 
 const route = useRoute()
 const activeCategory = ref('All Products')
+const sortOrder = ref('popular')
+const searchTerm = computed(() => {
+  const query = route.query.search ?? route.query.q
+  return typeof query === 'string' ? query.trim() : ''
+})
 
 // Watch route query parameter for category changes
 watch(() => route.query.category, (newCategory) => {
-  if (newCategory) {
-    activeCategory.value = newCategory as string
-  }
+  activeCategory.value = typeof newCategory === 'string' ? newCategory : 'All Products'
 }, { immediate: true })
 
 const wishlist = ref<string[]>([])
@@ -199,7 +210,7 @@ const allProducts = [
     price: 95,
     weight: '100 g',
     category: 'Spice Powders',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/46b4bcb9-0f6b-48fe-8ded-91aed109a631_removalai_preview-removebg-preview_z2ylnf',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/46b4bcb9-0f6b-48fe-8ded-91aed109a631_removalai_preview-removebg-preview_z2ylnf',
   },
   {
     slug: 'red-chilli-powder',
@@ -209,7 +220,7 @@ const allProducts = [
     price: 105,
     weight: '100 g',
     category: 'Spice Powders',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/e2ba5fd7-0f54-4e4b-adf1-fa9b6682f740_removalai_preview_wfqaat',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/e2ba5fd7-0f54-4e4b-adf1-fa9b6682f740_removalai_preview_wfqaat',
   },
   {
     slug: 'coriander-powder',
@@ -219,7 +230,7 @@ const allProducts = [
     price: 70,
     weight: '100 g',
     category: 'Spice Powders',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/ad60a436-6d22-4b90-b9bf-dd17213aaeeb_removalai_preview_zol6tk',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/ad60a436-6d22-4b90-b9bf-dd17213aaeeb_removalai_preview_zol6tk',
   },
   {
     slug: 'garam-masala',
@@ -229,7 +240,7 @@ const allProducts = [
     price: 110,
     weight: '100 g',
     category: 'Masala Blends',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/slazzer-preview-rcz8i_m5qrkg',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/slazzer-preview-rcz8i_m5qrkg',
   },
   {
     slug: 'cumin-seeds',
@@ -239,7 +250,7 @@ const allProducts = [
     price: 80,
     weight: '100 g',
     category: 'Spice Powders',
-    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto/cumin_powder_ps3tqk',
+    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_600/cumin_powder_ps3tqk',
   },
   {
     slug: 'kitchen-king',
@@ -249,7 +260,7 @@ const allProducts = [
     price: 160,
     weight: '100 g',
     category: 'Whole Spices',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/black_pepper-removebg-preview_mszflu',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/black_pepper-removebg-preview_mszflu',
   },
   {
     slug: 'kitchen-king',
@@ -259,7 +270,7 @@ const allProducts = [
     price: 90,
     weight: '100 g',
     category: 'Masala Blends',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/9118a7dc-248c-41c2-b451-e7718861ba50_removalai_preview_dqxqj3',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/9118a7dc-248c-41c2-b451-e7718861ba50_removalai_preview_dqxqj3',
   },
   {
     slug: 'garam-masala',
@@ -269,7 +280,7 @@ const allProducts = [
     price: 65,
     weight: '100 g',
     category: 'Masala Blends',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/f70c278c-8f8b-4e30-a4e8-4033ede3de4c_removalai_preview_wh4gwr',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/f70c278c-8f8b-4e30-a4e8-4033ede3de4c_removalai_preview_wh4gwr',
   },
   {
     slug: 'garam-masala',
@@ -279,7 +290,7 @@ const allProducts = [
     price: 280,
     weight: '50 g',
     category: 'Whole Spices',
-    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto/elaichi_whole_upyyli',
+    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_600/elaichi_whole_upyyli',
   },
   {
     slug: 'cumin-seeds',
@@ -289,7 +300,7 @@ const allProducts = [
     price: 90,
     weight: '100 g',
     category: 'Seeds',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/b4c7e9b4-d02a-48b1-a29d-a8c7e90db0c8_removalai_preview_ictfw6',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/b4c7e9b4-d02a-48b1-a29d-a8c7e90db0c8_removalai_preview_ictfw6',
   },
   {
     slug: 'cumin-seeds',
@@ -299,7 +310,7 @@ const allProducts = [
     price: 65,
     weight: '100 g',
     category: 'Seeds',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/chicken_masala-removebg-preview_nhbcav',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/chicken_masala-removebg-preview_nhbcav',
   },
   {
     slug: 'cumin-seeds',
@@ -309,7 +320,7 @@ const allProducts = [
     price: 55,
     weight: '100 g',
     category: 'Seeds',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/dc0214fb-771e-4173-9fb2-c0c77e08a954-Picsart-BackgroundRemover_lmgph7',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/dc0214fb-771e-4173-9fb2-c0c77e08a954-Picsart-BackgroundRemover_lmgph7',
   },
   {
     slug: 'kitchen-king',
@@ -319,7 +330,7 @@ const allProducts = [
     price: 70,
     weight: '100 g',
     category: 'Whole Spices',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/ajwain-removebg-preview_pr6yex',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/ajwain-removebg-preview_pr6yex',
   },
   {
     slug: 'kitchen-king',
@@ -329,7 +340,7 @@ const allProducts = [
     price: 160,
     weight: '100 g',
     category: 'Whole Spices',
-    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto/jaifal_iubulg',
+    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_600/jaifal_iubulg',
   },
   {
     slug: 'kitchen-king',
@@ -339,7 +350,7 @@ const allProducts = [
     price: 120,
     weight: '100 g',
     category: 'Masala Blends',
-    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto/chicken_masala_lotwaz',
+    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_600/chicken_masala_lotwaz',
   },
   {
     slug: 'yellow-mustard',
@@ -349,7 +360,7 @@ const allProducts = [
     price: 60,
     weight: '100 g',
     category: 'Seeds',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/yellow_mustard_-removebg-preview_yyuyyz',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/yellow_mustard_-removebg-preview_yyuyyz',
   },
   {
     slug: 'dry-red-chili',
@@ -359,12 +370,19 @@ const allProducts = [
     price: 80,
     weight: '100 g',
     category: 'Whole Spices',
-    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto/slazzer-preview-y03vb_zq7utp',
+    image: 'https://res.cloudinary.com/a17qsguq/image/upload/f_auto,q_auto,w_600/slazzer-preview-y03vb_zq7utp',
   },
+  ...NEW_CATALOG_PRODUCTS,
 ]
 const filteredProducts = computed(() => {
-  if (activeCategory.value === 'All Products') return allProducts
-  return allProducts.filter(p => p.category === activeCategory.value)
+  const query = searchTerm.value.toLocaleLowerCase()
+  const products = allProducts.filter(p =>
+    (activeCategory.value === 'All Products' || p.category === activeCategory.value) &&
+    (!query || `${p.name} ${p.hindi} ${p.tag} ${p.category}`.toLocaleLowerCase().includes(query)),
+  )
+  if (sortOrder.value === 'name-asc') products.sort((a, b) => a.name.localeCompare(b.name))
+  if (sortOrder.value === 'name-desc') products.sort((a, b) => b.name.localeCompare(a.name))
+  return products
 })
 </script>
 

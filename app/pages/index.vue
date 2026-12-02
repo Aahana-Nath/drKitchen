@@ -15,6 +15,9 @@ useHead({
   <div>
     <TheNavbar />
 
+    <!-- Quiz popup (Teleports to body, shown 2.5s after page load) -->
+    <TheQuizPopup />
+
     <!-- Sticky hero — stays fixed while content scrolls over it -->
     <div class="sticky top-[100px] md:top-[130px] z-0">
       <TheHero />

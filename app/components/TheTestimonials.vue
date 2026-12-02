@@ -42,7 +42,7 @@
         <!-- Reviewer -->
         <div class="px-3 sm:px-4 md:px-5 lg:px-6 py-2 sm:py-3 lg:py-4 flex items-center gap-2 sm:gap-2.5 border-t border-[#f5ede0]">
           <div class="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 lg:w-12 lg:h-12 rounded-full overflow-hidden shrink-0 border-2 border-[#c8a96e]">
-            <img v-if="t.image" :src="t.image" :alt="t.name" class="w-full h-full object-cover" />
+            <img v-if="t.image" :src="t.image" :alt="t.name" class="w-full h-full object-cover" loading="lazy" />
             <div v-else class="w-full h-full bg-[#c8a96e] flex items-center justify-center">
               <i class="fas fa-user text-xs sm:text-sm md:text-base lg:text-lg text-white"></i>
             </div>
@@ -68,14 +68,14 @@ const testimonials = [
     location: 'Mumbai',
     title:    'Authentic Taste & Fresh Aroma',
     review:   'DrKitchen spices have added rich aroma, freshness and authentic taste to my everyday cooking. The quality is excellent, the flavours feel natural, and every dish turns out more delicious. I truly enjoy using DrKitchen spices in my kitchen.',
-    image:    'https://dresma-assets.s3.us-east-2.amazonaws.com/brandagent/WhatsApp_Image_2026-06-27_at_12.25.29.jpeg',
+    image:    '/images/testimonial-shivani.webp',
   },
   {
     name:     'Geeta Ambastha',
     location: 'Gurgaon',
     title:    'The Real Difference in Every Dish',
     review:   'The quality of DrKitchen spices is excellent. They add beautiful colour, freshness, and authentic flavour to my food. I especially appreciate the purity and the aroma, which make home-cooked meals even more enjoyable.',
-    image:    'https://dresma-assets.s3.us-east-2.amazonaws.com/brandagent/nani.jpeg',
+    image:    '/images/testimonial-geeta.webp',
   },
   {
     name:     'Ananya Sharma',

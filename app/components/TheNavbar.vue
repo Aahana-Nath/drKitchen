@@ -53,7 +53,7 @@
             <!-- Logo -->
             <a href="#" class="flex-shrink-0">
               <img
-                src="https://plain-apac-prod-public.komododecks.com/202606/20/PoBvjgAoMQHRPAglTlSz/image.png"
+                src="/images/logo.webp"
                 alt="DrKitchen logo"
                 class="h-12 sm:h-14 md:h-16 lg:h-[88px] w-auto object-contain"
               />
@@ -64,9 +64,9 @@
               <li v-for="link in navLinks" :key="link.label">
                 <NuxtLink
                   :to="link.href"
-                  class="block px-2 md:px-3 lg:px-[11px] py-1 md:py-1.5 text-sm md:text-[15px] font-medium leading-snug text-center transition-colors"
+                  class="nav-link-item block px-2 md:px-3 lg:px-[11px] py-1 md:py-1.5 text-sm md:text-[15px] font-medium leading-snug text-center transition-colors"
                   :class="route.path === link.href
-                    ? 'text-brand-red border-b-2 border-brand-red'
+                    ? 'text-brand-red active-link'
                     : 'text-gray-700 hover:text-brand-red'"
                 >
                   {{ link.label }}
@@ -109,7 +109,7 @@
                   <NuxtLink
                     v-for="product in searchResults"
                     :key="product.slug"
-                    :to="'/products/' + product.slug"
+                    :to="productLink(product)"
                     @click="closeDropdown"
                     class="flex items-center gap-3 px-3 py-2.5 hover:bg-[#FFF8F2] transition-colors no-underline group"
                   >
@@ -222,6 +222,7 @@
 
 <script setup lang="ts">
 import { useProducts } from '~/composables/useProducts'
+import { PRODUCT_PAGES_ENABLED } from '~/utils/featureFlags'
 
 const route = useRoute()
 const router = useRouter()
@@ -246,6 +247,12 @@ function onSearchInput() {
     .filter(p => p.name.toLowerCase().includes(q) || p.hindi.includes(q) || p.tag.toLowerCase().includes(q))
     .slice(0, 6)
     .map(p => ({ slug: p.slug, name: p.name, hindi: p.hindi, image: p.image }))
+}
+
+function productLink(product: { slug: string; name: string }) {
+  return PRODUCT_PAGES_ENABLED
+    ? '/products/' + product.slug
+    : '/our-products?search=' + encodeURIComponent(product.name)
 }
 
 function goToSearch() {

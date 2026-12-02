@@ -4,7 +4,7 @@
     <!-- Background image -->
     <div class="absolute inset-0 z-0">
       <img
-        src="https://dresma-assets.s3.us-east-2.amazonaws.com/brandagent/e36f7d3e-7491-4fd0-a454-0738bba7a8f3.png"
+        src="/images/why-choose-bg.webp"
         class="w-full h-full object-cover object-center"
         style="filter:blur(0.05px) brightness(0.92);"
       />
@@ -107,7 +107,7 @@
             />
             <img
               draggable="false"
-              src="https://dresma-assets.s3.us-east-2.amazonaws.com/brandagent/download__1_.jpeg"
+              src="/images/compare-after.webp"
               class="absolute top-0 left-0 w-full h-full object-cover object-center select-none pointer-events-none"
               :style="{ clipPath:`inset(0 0 0 ${splitPct}%)` }"
             />
@@ -169,7 +169,7 @@
           <div class="flex flex-col items-center gap-1">
             <p class="text-[9px] sm:text-[10px] md:text-[11px] font-bold text-[#c8a96e] tracking-wider m-0 text-center">DrKitchen</p>
             <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden border-[2px] sm:border-[2.5px] border-[#c8a96e] shadow-[0_0_10px_rgba(200,169,110,0.4)]">
-              <img src="https://images.pexels.com/photos/1340116/pexels-photo-1340116.jpeg?auto=compress&cs=tinysrgb&w=200" class="w-full h-full object-cover" />
+              <img src="https://images.pexels.com/photos/1340116/pexels-photo-1340116.jpeg?auto=compress&cs=tinysrgb&w=200" class="w-full h-full object-cover" loading="lazy" />
             </div>
             <div class="text-center">
               <p class="text-[8px] sm:text-xs text-white m-0 leading-snug">Bold color</p>
@@ -189,7 +189,7 @@
                 class="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-gray-600 transition-all duration-300 cursor-pointer"
                 :class="comp.hovered ? 'scale-110' : 'saturate-[0.3] brightness-75'"
               >
-                <img :src="comp.img" class="w-full h-full object-cover" />
+                <img :src="comp.img" class="w-full h-full object-cover" loading="lazy" />
               </div>
               <div class="text-center">
                 <p class="text-[8px] sm:text-xs text-gray-200 m-0 leading-snug">{{ comp.label }}</p>

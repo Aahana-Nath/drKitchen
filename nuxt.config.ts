@@ -7,7 +7,16 @@ export default defineNuxtConfig({
     enabled: true,
   },
 
-  modules: ["@nuxtjs/tailwindcss", "@nuxtjs/sitemap", "@nuxtjs/robots", "nuxt-gtag", "@vercel/analytics/nuxt"],
+  modules: ["@nuxtjs/tailwindcss", "@nuxtjs/sitemap", "@nuxtjs/robots", "nuxt-gtag", "@nuxt/image", "@vercel/analytics/nuxt"],
+
+  image: {
+    quality: 85,
+    format: ["webp"],
+    domains: ["res.cloudinary.com", "dresma-assets.s3.us-east-2.amazonaws.com", "images.pexels.com"],
+    cloudinary: {
+      baseURL: "https://res.cloudinary.com/dvtf1ckaf/image/upload/",
+    },
+  },
 
   gtag: {
     id: "G-NG0HM9BJM0",
@@ -29,7 +38,21 @@ export default defineNuxtConfig({
     configPath: "~/tailwind.config.ts",
   },
 
+  vite: {
+    optimizeDeps: {
+      include: ["gsap", "gsap/ScrollTrigger", "lenis", "mixpanel-browser"],
+    },
+  },
+
   css: ["~/assets/css/global.css"],
+
+  routeRules: {
+    "/spices/**": { headers: { "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } },
+    "/popup/**": { headers: { "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } },
+    "/illustrations/**": { headers: { "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } },
+    "/patterns/**": { headers: { "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } },
+    "/images/**": { headers: { "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } },
+  },
 
   app: {
     head: {
@@ -66,8 +89,8 @@ export default defineNuxtConfig({
         },
         { property: "og:url", content: "https://www.drkitchen.com" },
         { property: "og:image", content: "https://www.drkitchen.com/og-image.jpg" },
-        { property: "og:image:width", content: "1731" },
-        { property: "og:image:height", content: "909" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: "DrKitchen | Premium Indian Spices" },
         {
@@ -170,6 +193,12 @@ export default defineNuxtConfig({
         { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
         { rel: "shortcut icon", href: "/favicon.ico" },
         { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+
+        {
+          rel: "preconnect",
+          href: "https://res.cloudinary.com",
+          crossorigin: "",
+        },
 
         {
           rel: "preconnect",

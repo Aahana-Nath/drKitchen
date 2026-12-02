@@ -4,7 +4,7 @@
     <!-- Hero Section -->
     <section class="relative overflow-hidden h-64 md:h-96 lg:h-[480px]">
       <img
-        src="https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto/993a91e0-314d-4eca-ad26-069aa1877c2f_kal92h"
+        src="https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_1600/993a91e0-314d-4eca-ad26-069aa1877c2f_kal92h"
         alt="Contact DrKitchen"
         class="w-full h-full object-cover object-[center_40%]"
       />

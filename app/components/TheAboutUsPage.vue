@@ -5,8 +5,8 @@
          HERO: OUR JOURNEY
     ══════════════════════════════════════════ -->
     <div class="w-full leading-[0]">
-      <img src="https://dresma-assets.s3.us-east-2.amazonaws.com/brandagent/19b51bb4-5362-420b-b23c-455b1fb8c5c5.png" alt="Spices: A Story Older Than History"
-        class="w-full block object-cover" />
+      <img src="/images/about-hero.webp" alt="Spices: A Story Older Than History"
+        class="w-full block object-cover" loading="eager" fetchpriority="high" />
     </div>
 
     <!-- ══════════════════════════════════════════
@@ -90,7 +90,7 @@
         <div ref="regionsScroll" class="flex gap-3 sm:gap-4 overflow-x-auto scrollbar-hide scroll-smooth pb-2">
           <div v-for="region in regions" :key="region.name" class="region-card flex-shrink-0 w-44 sm:w-52 md:w-56 lg:w-[calc(20%-13px)] min-w-max md:min-w-0 rounded-lg md:rounded-xl overflow-hidden bg-white shadow-[0_2px_16px_rgba(0,0,0,0.06)] cursor-pointer border border-[#f0e8d8]">
             <img :src="region.image" :alt="region.name"
-              class="w-full h-32 sm:h-36 md:h-40 lg:h-[180px] object-cover block" />
+              class="w-full h-32 sm:h-36 md:h-40 lg:h-[180px] object-cover block" loading="lazy" />
             <div class="p-3 sm:p-4 lg:px-[18px] lg:py-5">
               <h3 class="font-serif text-sm sm:text-base lg:text-[17px] font-bold text-[#1a1208] mb-2 leading-snug">{{ region.name }}</h3>
               <p class="text-[11px] sm:text-xs lg:text-[13px] text-gray-600 leading-relaxed mb-2 md:mb-3">{{ region.desc }}</p>
@@ -107,7 +107,7 @@
     ══════════════════════════════════════════ -->
     <div class="relative flex items-stretch min-h-screen sm:min-h-auto md:min-h-[360px] lg:min-h-[420px] overflow-hidden">
       <!-- Background image -->
-      <img src="https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto/e36f7d3e-7491-4fd0-a454-0738bba7a8f3_opusbf" alt="" class="absolute inset-0 w-full h-full object-cover object-center z-0" />
+      <img src="https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_1600/e36f7d3e-7491-4fd0-a454-0738bba7a8f3_opusbf" alt="" class="absolute inset-0 w-full h-full object-cover object-center z-0" loading="lazy" />
       <!-- Warm overlay to keep text readable -->
       <div class="absolute inset-0 bg-[rgba(247,241,231,0.45)] z-[1]"></div>
       <!-- Centered text -->
@@ -163,17 +163,17 @@ const regions = [
   {
     name: 'Andhra Pradesh & Telangana',
     desc: 'The fire belt of India. Guntur chillies and bold flavours that define heat.',
-    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto/Gemini_Generated_Image_ogle2uogle2uogle_t3uagp',
+    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_900/Gemini_Generated_Image_ogle2uogle2uogle_t3uagp',
   },
   {
     name: 'Gujarat & Rajasthan',
     desc: 'Precision spices. Jeera, coriander, fennel & methi.',
-    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto/Gemini_Generated_Image_yi95ynyi95ynyi95_z98uot',
+    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_900/Gemini_Generated_Image_yi95ynyi95ynyi95_z98uot',
   },
   {
     name: 'The North',
     desc: 'Depth and warmth. Himalayan cardamom and mountain turmeric.',
-    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto/Garhwal_Himal_from_Camels_Back__5281754856_yzrdgi',
+    image: 'https://res.cloudinary.com/dvtf1ckaf/image/upload/f_auto,q_auto,w_900/Garhwal_Himal_from_Camels_Back__5281754856_yzrdgi',
   },
 ]
 
